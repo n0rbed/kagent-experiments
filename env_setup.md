@@ -1,0 +1,60 @@
+Unlike a real cluster (`kubeadm`, managed services), `kind` has no command to add nodes to an existing cluster. The node topology is fixed at creation time by the config file. There's no `kind add node`.
+
+As such, we need to describe the node topology before we run anything. The `kind` config is written in `./kind-config.yaml` and should be used when creating the `dev` cluster:
+```sh
+kind create cluster --name kagent --config kind-config.yaml --image kindest/node:v1.37.0
+```
+```sh
+kubectl cluster-info --context kind-kagent
+```
+
+Afterwards, we need to install the kagent layer (which includes agent substrate) on top of our k8s cluster. 
+![Kagent on top of substrate and k8s](image.png)
+
+To do so, follod the kagent's 1.0.x installation guide [here](https://kagent.dev/docs/kagent/latest/setup/installation/). Note that you will have to define your own `ModelConfig` if you use OpenAI-compatible model providers like OpenRouter:
+```sh
+kubectl apply -f - <<EOF
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: openrouter-model-config
+  namespace: kagent
+spec:
+  apiKeySecret: kagent-openai
+  apiKeySecretKey: OPEN_API_KEY # This secret should be created if you followed the installation guide correctly and set the env variable OPENAI_API_KEY to your open router api key. In any case, you can create it yourself and name it here. 
+  model: openai/gpt-4o-mini
+  provider: OpenAI
+  stream: true
+  openAI:
+    baseUrl: https://openrouter.ai/api/v1
+    apiFormat: chatCompletions
+EOF
+```
+Then ensure that the `AgentTempalte` you create following the [your first agent](https://kagent.dev/docs/kagent/latest/get-started/your-first-agent/) guide uses this model config instead of the default one. 
+
+```sh
+export OPENAI_API_KEY=<your-api-key>
+```
+
+Post installation verification:
+```sh
+yassi@amnesia:/mnt/d/gradproject/zerokagent$ kubectl get pods -A
+NAMESPACE                          NAME                                           READY   STATUS      RESTARTS   AGE
+ate-system                         ate-api-server-776cd6fb4c-f2jw5                2/2     Running     0          50m
+ate-system                         ate-api-server-776cd6fb4c-gsmfn                2/2     Running     0          50m
+ate-system                         ate-controller-84d4d99bbb-nv7gv                1/1     Running     0          50m
+...Truncated
+```
+Then forward the `kagent` UI service (to check out the dashboard) to your local machine on any unused port of your liking:
+```sh
+kubectl -n kagent port-forward service/kagent-ui <any-port-on-your-laptop>:8080
+```
+
+
+
+### References
+https://mcvidanagama.medium.com/set-up-a-multi-node-kubernetes-cluster-locally-using-kind-eafd46dd63e5
+
+https://kagent.dev/docs/kagent/latest/setup/installation/
+
+https://www.youtube.com/watch?v=gzga1kARmxI
