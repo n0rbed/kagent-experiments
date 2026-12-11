@@ -1,0 +1,11 @@
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: outreach-agent
+  namespace: kagent
+spec:
+  template:
+    ref:
+      name: outreach-agent-template
+  harnessRef:
+    name: outreach-agent-harness

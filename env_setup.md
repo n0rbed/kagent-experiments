@@ -21,7 +21,7 @@ metadata:
   namespace: kagent
 spec:
   apiKeySecret: kagent-openai
-  apiKeySecretKey: OPEN_API_KEY # This secret should be created if you followed the installation guide correctly and set the env variable OPENAI_API_KEY to your open router api key. In any case, you can create it yourself and name it here. 
+  apiKeySecretKey: OPENAI_API_KEY # This secret should be created if you followed the installation guide correctly and set the env variable OPENAI_API_KEY to your open router api key. In any case, you can create it yourself and name it here. 
   model: openai/gpt-4o-mini
   provider: OpenAI
   stream: true
@@ -31,10 +31,6 @@ spec:
 EOF
 ```
 Then ensure that the `AgentTempalte` you create following the [your first agent](https://kagent.dev/docs/kagent/latest/get-started/your-first-agent/) guide uses this model config instead of the default one. 
-
-```sh
-export OPENAI_API_KEY=<your-api-key>
-```
 
 Post installation verification:
 ```sh

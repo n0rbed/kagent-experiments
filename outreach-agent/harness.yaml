@@ -1,0 +1,19 @@
+apiVersion: api.kagent.dev/v1alpha3
+kind: Harness
+metadata:
+  name: outreach-agent-harness
+  namespace: kagent
+spec:
+  # Exactly one harness block: kagent, codex, claude, or byo.
+  kagent: {}
+  workload:
+    # kagent's native runtime image, pinned by digest
+    image: ghcr.io/kagent-dev/kagent/golang-adk@sha256:d3b1151d39c529a6f921a58a995ff699963012001d2e5075f69bf613abebc24d
+  substrate:
+    workerPoolRef:
+      name: outreach-agent-workerpool
+    snapshotPolicy:
+      # The bucket that the Agent Substrate chart creates in its bundled object store.
+      # If your Substrate installation uses your own object storage, use that location instead.
+      location: s3://ate-snapshots/kagent/
+

@@ -1,0 +1,19 @@
+apiVersion: ate.dev/v1
+kind: WorkerPool
+metadata:
+  name: outreach-agent-workerpool
+  namespace: kagent
+  labels:
+    kagent.dev/worker-pool-name: outreach-agent-workerpool
+    kagent.dev/worker-pool-namespace: kagent
+spec:
+  replicas: 1
+  sandboxClasses:
+    - name: gvisor
+      configRef:
+        name: gvisor-default
+  workerImage: ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.0.0
+  template:
+    labels:
+      thislabelwill: beonapod
+    serviceAccountName: kagent-default   # or your own SA
