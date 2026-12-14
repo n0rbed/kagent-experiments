@@ -7,7 +7,7 @@ spec:
   description: Outreach Agent
   modelConfig:
     name: openrouter-model-config
-  systemPrompt: You are an outreach agent in a school. You're helpful to parents and your job is to get them the information they need from whatever tools and resources are available to you.
+  systemPrompt: Listen to what you're told to.
 
   tools:
   - mcp:
@@ -15,4 +15,4 @@ spec:
         kind: RemoteMCPServer
         name: outreach-mcp-server
       tools:
-        - send_email
+        - run_expensive_task

@@ -41,14 +41,26 @@ ate-system                         ate-api-server-776cd6fb4c-gsmfn              
 ate-system                         ate-controller-84d4d99bbb-nv7gv                1/1     Running     0          50m
 ...Truncated
 ```
-Then forward the `kagent` UI service (to check out the dashboard) to your local machine on any unused port of your liking:
+Then forward the `kagent` UI service (to check out the dashboard) to your local machine on any unused port of your liking (here i use `8082`):
 ```sh
-kubectl -n kagent port-forward service/kagent-ui <any-port-on-your-laptop>:8080
+kubectl -n kagent port-forward service/kagent-ui 8082:8080
 ```
 
+# Deploying the MCP server
+First build the image used by the MCP server:
+```sh
+kmcp build --project-dir outreach-mcp-server -t outreach-mcp-server:latest --kind-load-cluster kagent
+```
+Deploy it to the cluster:
+```sh
+kmcp deploy --file outreach-mcp-server/kmcp.yaml --image outreach-mcp-server:latest -n kagent --transport http --port 3000 
+```
+Then re-apply the `remotemcpserver` kagent CRD:
+```sh
+kubectl apply -f ./outreach-agent/remotemcpserver.yaml
+```
 
-
-### References
+# References
 https://mcvidanagama.medium.com/set-up-a-multi-node-kubernetes-cluster-locally-using-kind-eafd46dd63e5
 
 https://kagent.dev/docs/kagent/latest/setup/installation/
