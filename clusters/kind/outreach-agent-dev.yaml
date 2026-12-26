@@ -4,7 +4,7 @@ metadata:
   name: outreach-agent-dev
   namespace: flux-system
 spec:
-  interval: 5m
+  interval: 1m
   path: ./outreach-agent/overlays/dev
   prune: true
   sourceRef:
