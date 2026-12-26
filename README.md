@@ -1,3 +1,4 @@
+# Kagent cluster setup
 Unlike a real cluster (`kubeadm`, managed services), `kind` has no command to add nodes to an existing cluster. The node topology is fixed at creation time by the config file. There's no `kind add node`.
 
 As such, we need to describe the node topology before we run anything. The `kind` config is written in `./kind-config.yaml` and should be used when creating the `dev` cluster:
@@ -46,7 +47,7 @@ Then forward the `kagent` UI service (to check out the dashboard) to your local 
 kubectl -n kagent port-forward service/kagent-ui 8082:8080
 ```
 
-# Deploying the MCP server
+## Deploying the MCP server
 First build the image used by the MCP server:
 ```sh
 kmcp build --project-dir outreach-mcp-server -t outreach-mcp-server:latest --kind-load-cluster kagent
@@ -60,7 +61,7 @@ Then re-apply the `remotemcpserver` kagent CRD:
 kubectl apply -f ./outreach-agent/remotemcpserver.yaml
 ```
 
-# Patch the Helm release to work with your namespaces
+## Patch the Helm release to work with different namespaces
 By default, Substrate denies all credential lookups. Its egress gateway can inject a Secret into an actor's outbound request only if the actor's atespace has been granted access to the Secret's namespace. The kagent install grants only the kagent atespace access to the kagent namespace. In otherwords, actors can only read secrets from the kagent namespace. If you deploy agents elsewhere, such as `dev` or `prod`, you have to add a grant for each, even when the Secret is in the agent's own namespace. Otherwise, you get 403s because the gateway is forbidding the actor's request from having access to that secret. The substrate helm values after the kagent installation is shown below:
 ```sh
 yassin@amnesia: helm get values substrate -n ate-system -o yaml
@@ -91,6 +92,30 @@ helm upgrade substrate oci://ghcr.io/kagent-dev/substrate/helm/substrate \
 ```
 When you deploy kagent CRDs in a namespace, kagent run the actors of the agents in this namespace in an atespace with the same name as the namespace you're deployed in. Sorry for the tongue twister.
 
+# Setting up this repo on your cluster
+```sh
+git clone https://github.com/n0rbed/kagent-experiments.git
+cd kagent-experiments
+
+flux install
+
+kubectl create namespace kagent-dev
+kubectl create secret generic kagent-openrouter-key -n kagent-dev \
+  --from-literal=OPENROUTER_API_KEY=<your-own-key>
+
+export GITHUB_TOKEN=<your-token>
+flux create secret git flux-system \
+  --url=https://github.com/n0rbed/kagent-experiments.git \
+  --username=git --password=$GITHUB_TOKEN
+
+flux create source git flux-system \
+  --url=https://github.com/n0rbed/kagent-experiments.git \
+  --branch=main --secret-ref=flux-system --interval=1m
+
+kubectl apply -f clusters/kind/outreach-dev.yaml
+flux get kustomizations --watch
+```
+That's it. 
 # References
 https://mcvidanagama.medium.com/set-up-a-multi-node-kubernetes-cluster-locally-using-kind-eafd46dd63e5
 
