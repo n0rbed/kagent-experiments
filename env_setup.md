@@ -72,7 +72,7 @@ credentialProvider:
     atespace: kagent
 ...
 ```
-To fix this, simply patch the helm release to include your namespaces. In this repo we have the added namespaces in `substrate-policies.yaml`:
+To fix this, simply patch the helm release to include your namespaces. In this repo we have the added namespaces in `substrate-policies.yaml` (here i have the namespaces named `kagent-dev` and `kagent-prod` since we plan to add more agent platforms to this cluster in the future):
 ```sh
 credentialProvider:
   namespacePolicies:

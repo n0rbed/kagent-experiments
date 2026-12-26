@@ -6,14 +6,9 @@ namespace: kagent-prod
 resources:
   - ../../base
 
-secretGenerator:
-  - name: kagent-openrouter-key
-    envs:
-      - .env
-
-generatorOptions:
-  disableNameSuffixHash: true
-
+# Ensure that the workerpool has a selector specifying the namespace
+# it is in so Agents in its namespace who are looking for a place to
+# run on can find it
 patches:
   - target:
       kind: WorkerPool
