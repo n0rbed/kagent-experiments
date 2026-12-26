@@ -1,8 +1,0 @@
-apiVersion: v1
-kind: Secret
-metadata:
-  name: kagent-openrouter-key
-  namespace: kagent
-type: Opaque
-stringData:
-  OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}

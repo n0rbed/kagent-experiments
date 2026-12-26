@@ -1,0 +1,8 @@
+credentialProvider:
+  namespacePolicies:
+    - atespace: kagent
+      allowedNamespaces: [kagent]
+    - atespace: kagent-dev
+      allowedNamespaces: [kagent-dev]
+    - atespace: kagent-prod
+      allowedNamespaces: [kagent-prod]

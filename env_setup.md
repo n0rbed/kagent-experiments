@@ -60,6 +60,37 @@ Then re-apply the `remotemcpserver` kagent CRD:
 kubectl apply -f ./outreach-agent/remotemcpserver.yaml
 ```
 
+# Patch the Helm release to work with your namespaces
+By default, Substrate denies all credential lookups. Its egress gateway can inject a Secret into an actor's outbound request only if the actor's atespace has been granted access to the Secret's namespace. The kagent install grants only the kagent atespace access to the kagent namespace. In otherwords, actors can only read secrets from the kagent namespace. If you deploy agents elsewhere, such as `dev` or `prod`, you have to add a grant for each, even when the Secret is in the agent's own namespace. Otherwise, you get 403s because the gateway is forbidding the actor's request from having access to that secret. The substrate helm values after the kagent installation is shown below:
+```sh
+yassin@amnesia: helm get values substrate -n ate-system -o yaml
+...
+credentialProvider:
+  namespacePolicies:
+  - allowedNamespaces:
+    - kagent
+    atespace: kagent
+...
+```
+To fix this, simply patch the helm release to include your namespaces. In this repo we have the added namespaces in `substrate-policies.yaml`:
+```sh
+credentialProvider:
+  namespacePolicies:
+    - atespace: kagent
+      allowedNamespaces: [kagent]
+    - atespace: kagent-dev
+      allowedNamespaces: [kagent-dev]
+    - atespace: kagent-prod
+      allowedNamespaces: [kagent-prod]
+```
+Afterwards, run:
+```sh
+helm upgrade substrate oci://ghcr.io/kagent-dev/substrate/helm/substrate \
+  --version 1.0.0 -n ate-system \
+  --reuse-values -f substrate-policies.yaml
+```
+When you deploy kagent CRDs in a namespace, kagent run the actors of the agents in this namespace in an atespace with the same name as the namespace you're deployed in. Sorry for the tongue twister.
+
 # References
 https://mcvidanagama.medium.com/set-up-a-multi-node-kubernetes-cluster-locally-using-kind-eafd46dd63e5
 
